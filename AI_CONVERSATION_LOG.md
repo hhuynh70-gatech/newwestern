@@ -275,6 +275,28 @@ Collapsed `web/`, `api/`, and `shared/` into standalone **`frontend/`** + **`bac
 - Updated `netlify.toml`, `.github/workflows/build-api-image.yml`, `package.json`, `supabase/seed.mjs`, `README.md`, `DECISION_LOG.md` (Decision #29), and `AI_LOG.md`.
 - Verified `npm run build` (0 errors) and `npm test` (**3/3 files, 18/18 tests passed**).
 
+---
+
+## Turn 15 — User
+
+> `ssh into OCI  ssh -i ~/.demo/.newwestern/newwestern.key opc@129.80.205.81, and pull this image, docker pull ghcr.io/hhuynh70-gatech/newwestern-api:sha-e927c6b`
+
+## Turn 15 — Assistant
+
+Connected to `opc@129.80.205.81` via SSH. Found **Oracle Linux Server 9.8 (`x86_64`)** with **neither `docker` nor `podman` installed** (`bash: line 1: docker: command not found`). Offered to install Docker Engine (`docker-ce`), enable it, add `opc` to the `docker` group, and then pull `ghcr.io/hhuynh70-gatech/newwestern-api:sha-e927c6b`.
+
+---
+
+## Turn 16 — User
+
+> `yes`
+
+## Turn 16 — Assistant
+
+Started `sudo dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo && sudo dnf install -y docker-ce docker-ce-cli containerd.io`. `dnf` added the repo and downloaded Docker CE metadata, then stalled for >3m40s while refreshing Oracle Linux 9 repo metadata (classic low-RAM/swap thrashing on OCI Always Free 1GB E2.1.Micro VMs) — even a follow-up SSH check hung >20s. Canceled both hung SSH commands cleanly and reported options (wait/reboot if `dnf` keeps the VM unresponsive, check RAM/swap, then install Docker via static binary or lightweight repo flags to avoid `dnf` OOM thrashing).
+
+
+
 
 
 
