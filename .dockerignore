@@ -1,0 +1,11 @@
+node_modules
+web
+intern-build-challenge-main
+.git
+.github
+supabase
+coverage
+*.md
+.env
+.env.*
+!.env.example

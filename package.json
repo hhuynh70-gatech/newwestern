@@ -1,0 +1,25 @@
+{
+  "name": "deallens-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "api",
+    "web"
+  ],
+  "scripts": {
+    "build:shared": "npm run build --workspace=shared",
+    "build:api": "npm run build --workspace=shared && npm run build --workspace=api",
+    "build:web": "npm run build --workspace=shared && npm run build --workspace=web",
+    "build": "npm run build --workspace=shared && npm run build --workspace=api && npm run build --workspace=web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev:api": "npm run dev --workspace=api",
+    "dev:web": "npm run dev --workspace=web",
+    "seed": "node supabase/seed.mjs"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  }
+}

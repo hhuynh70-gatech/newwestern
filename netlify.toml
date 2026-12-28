@@ -1,0 +1,28 @@
+[build]
+  command = "npm run build:web"
+  publish = "web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Reverse-proxy /api/* through Netlify to the Oracle Cloud backend (129.80.205.81:8080).
+# Doing this server-side via Netlify makes API requests same-origin from the browser,
+# eliminating BOTH CORS errors and HTTPS-to-HTTP Mixed Content blocking.
+[[redirects]]
+  from = "/api/*"
+  to = "http://129.80.205.81:8080/api/:splat"
+  status = 200
+  force = true
+
+# SPA fallback for client-side routing
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

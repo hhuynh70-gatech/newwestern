@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+!api/.env.example
+!web/.env.example
+.DS_Store
+coverage/
+*.log
+.netlify/
+.vscode/
