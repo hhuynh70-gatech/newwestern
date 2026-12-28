@@ -295,6 +295,70 @@ Connected to `opc@129.80.205.81` via SSH. Found **Oracle Linux Server 9.8 (`x86_
 
 Started `sudo dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo && sudo dnf install -y docker-ce docker-ce-cli containerd.io`. `dnf` added the repo and downloaded Docker CE metadata, then stalled for >3m40s while refreshing Oracle Linux 9 repo metadata (classic low-RAM/swap thrashing on OCI Always Free 1GB E2.1.Micro VMs) — even a follow-up SSH check hung >20s. Canceled both hung SSH commands cleanly and reported options (wait/reboot if `dnf` keeps the VM unresponsive, check RAM/swap, then install Docker via static binary or lightweight repo flags to avoid `dnf` OOM thrashing).
 
+---
+
+## Turn 17 — User
+
+> `I forgot about that, add the 2 gig swap file and continue with the deployment` / (rebooted VM) / `now try again`
+
+## Turn 17 — Assistant
+
+1. Confirmed VM only had **498 MB total RAM** (explaining why `dnf` wedged SSH!).
+2. Created persistent **2 GiB `/swapfile`** (`chmod 600`, `mkswap`, `swapon`, `/etc/fstab` entry) — bringing total swap to **2,992 MB** (`24G` disk free).
+3. Installed **Docker Engine `29.10.2`** using minimal repos (`ol9_baseos_latest`, `ol9_appstream`, `docker-ce-stable`) + weak deps disabled, enabled/started `docker`, added `opc` to `docker` group, and opened **`8080/tcp`** in `firewalld` + reloaded.
+4. Pulled **`ghcr.io/hhuynh70-gatech/newwestern-api:sha-e927c6b`** cleanly (`73.3 MB` compressed, `316 MB` unpacked, zero auth token required).
+5. Asked confirmation before copying runtime env vars (`PORT`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CORS_ORIGINS` — without `SUPABASE_SERVICE_ROLE_KEY`) to OCI and starting the container.
+
+---
+
+## Turn 18 — User
+
+> `yes don't expose any keys`
+
+## Turn 18 — Assistant
+
+Streamed **only** `PORT`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `CORS_ORIGINS` from local `backend/.env` over SSH stdin directly into `~/deallens-api.env` (`umask 077` = `600`, excluding `SUPABASE_SERVICE_ROLE_KEY` and printing zero values). Started container `deallens-api` (`--restart unless-stopped -p 8080:8080`) using `ghcr.io/hhuynh70-gatech/newwestern-api:sha-e927c6b`.
+
+Verified:
+- Internal health check: `http://127.0.0.1:8080/api/health` → `{"status":"ok","service":"deallens-api"}`
+- **Public health check:** `http://129.80.205.81:8080/api/health` → `{"status":"ok","service":"deallens-api"}` (OCI VCN Ingress + `firewalld` both open and working!)
+
+---
+
+## Turn 19 — User
+
+> `spin up the front end and back end locally, but use the real db credentials and execute integration tests, for each API do a do a get, post, put and delete if the functionality exists. create seeder account in the DB test@gmai.com and test123!`
+
+## Turn 19 — Assistant
+
+Started both local servers as daemons using real `backend/.env` credentials (never printed):
+- Backend: `http://localhost:8080`
+- Frontend: `http://localhost:5173` (Vite proxy `/api` → `http://localhost:8080` verified working via `http://localhost:5173/api/health` → `200`)
+
+Ran integration test script:
+- `PASS` `GET /api/health` (`:8080` & `:5173` proxy via `localhost`), `GET /api/nonexistent` (`404`), unauth guards (`GET /api/auth/me`, `GET /api/workspace`, `PUT /api/shortlist/P001` → `401`), `POST /api/auth/signup` (`test@gmai.com` → `201`), wrong-password `POST /api/auth/login` (`401`).
+- **Blocked on Supabase Auth email confirmation:** `POST /api/auth/login` returned `401: Email not confirmed` because Supabase's default **"Confirm email"** setting is enabled (and `backend/.env` only has the anon key, not `SUPABASE_SERVICE_ROLE_KEY`). Asked user to confirm `test@gmai.com` in Supabase Dashboard (or disable Confirm email) to run the remaining authenticated GET/POST/PUT/DELETE CRUD tests.
+
+---
+
+## Turn 20 — User
+
+> `execute the integration tests and also store the test in the backend just in case someone want to run it again. reload the front end in a netlify enviroment and also do some end to end test as well because there's are some cor errors or some 404 error for loging in.`
+
+## Turn 20 — Assistant
+
+1. Saved reusable integration suite to [`backend/tests/integration.test.mjs`](backend/tests/integration.test.mjs) and wired `npm --prefix backend run test:integration` in `backend/package.json`.
+2. Executed integration tests against local backend (`:8080`) + Vite proxy (`localhost:5173`): **7/9 passed** (health, proxy health, 404, unauth 401 guards, wrong-password 401). Blocked before authed CRUD because Supabase Auth currently returns `Email signups are disabled` and `Email logins are disabled`.
+3. **Root-caused live Netlify 404 / CORS bug** by curling both endpoints:
+   - Direct OCI `OPTIONS http://129.80.205.81:8080/api/auth/login` → **`HTTP 204`** with `Access-Control-Allow-Origin: https://newwestern.hiephuynh.dev` (healthy!).
+   - `https://newwestern.hiephuynh.dev/api/health` and `POST /api/auth/login` → **Netlify's own HTML `404 Page not found`**, meaning Netlify was not applying the root `netlify.toml` redirect rule.
+4. Added [`frontend/public/_redirects`](frontend/public/_redirects) (`/api/*  http://129.80.205.81:8080/api/:splat  200!` and `/*  /index.html  200`), rebuilt `frontend/` cleanly (`634ms`), and verified `frontend/dist/_redirects` exists and every API call in `frontend/dist/assets/*.js` is relative (`/api/*`).
+5. Updated `DECISION_LOG.md` (`What broke`) with both real-world fixes. Note: `netlify` CLI is not installed locally, so reloading live Netlify requires pushing `frontend/public/_redirects` to trigger a Netlify redeploy.
+
+
+
+
+
 
 
 

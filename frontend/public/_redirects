@@ -1,0 +1,5 @@
+# Reverse-proxy /api/* to Oracle Cloud backend (129.80.205.81:8080)
+# Using _redirects inside frontend/public/ guarantees Netlify applies this rule
+# even if Base directory is set to `frontend/` or deployed from `frontend/dist`.
+/api/*  http://129.80.205.81:8080/api/:splat  200!
+/*      /index.html                           200

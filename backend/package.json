@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "node --watch --experimental-strip-types src/server.ts",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "test:integration": "node tests/integration.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.8",
