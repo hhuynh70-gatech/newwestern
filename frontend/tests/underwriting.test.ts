@@ -8,7 +8,7 @@ import {
   getFlipBadge,
   getRentBadge,
   type PropertyRecord,
-} from '../src/index.js';
+} from '../src/domain/index.js';
 
 const P001: PropertyRecord = {
   id: 'P001',

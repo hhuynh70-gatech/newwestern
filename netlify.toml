@@ -1,6 +1,6 @@
 [build]
-  command = "npm run build:web"
-  publish = "web/dist"
+  command = "npm --prefix frontend install && npm --prefix frontend run build"
+  publish = "frontend/dist"
 
 [build.environment]
   NODE_VERSION = "22"

@@ -5,7 +5,7 @@ import {
   evaluateDeal,
   runSanityChecks,
   type PropertyRecord,
-} from '../src/index.js';
+} from '../src/domain/index.js';
 
 const CLEAN_PROPERTY: PropertyRecord = {
   id: 'C001',

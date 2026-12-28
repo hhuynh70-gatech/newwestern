@@ -12,7 +12,7 @@ import {
   type PropertyRecord,
   type StrategyMode,
   type UnderwritingAssumptions,
-} from '@deallens/shared';
+} from './domain';
 import {
   AlertTriangle,
   Bookmark,

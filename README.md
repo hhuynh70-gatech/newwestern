@@ -57,7 +57,7 @@ See full log in [DECISION_LOG.md](DECISION_LOG.md). Top three:
 
 1. **Dual independent badges + dollar-exact horizon sort** instead of a single black-box score or either/or winner label.
 2. **Local deterministic sanity checks + `Simulate Dirty Data (3)` toggle** so data-trust protection is demonstrable without polluting the 30-row brief dataset.
-3. **Split TypeScript monorepo (`web/`, `api/`, `shared/`) without an ORM** — one tested math engine, Netlify reverse-proxy (`/api/*`) eliminating both CORS and HTTPS Mixed Content against OCI `129.80.205.81:8080`.
+3. **Simple two-folder layout (`frontend/` + `backend/`) without an ORM** — collapsed an initial 3-folder monorepo (`web/` + `api/` + `shared/`) into two standalone apps with a dead-simple `backend/Dockerfile`, and Netlify reverse-proxy (`/api/*`) eliminating both CORS and HTTPS Mixed Content against OCI `129.80.205.81:8080`.
 
 ## Architecture & hosting ($0/month)
 
@@ -65,10 +65,10 @@ See full log in [DECISION_LOG.md](DECISION_LOG.md). Top three:
 Browser (HTTPS)
    │
    ▼
-Netlify (web/ — Vite + React + Tailwind)
+Netlify (frontend/ — Vite + React + Tailwind)
    │  netlify.toml proxies /api/* -> http://129.80.205.81:8080/api/:splat (fixes CORS + Mixed Content)
    ▼
-Oracle Cloud VM 129.80.205.81:8080 (api/ — Express 5 + @supabase/supabase-js in Docker)
+Oracle Cloud VM 129.80.205.81:8080 (backend/ — Express 5 + @supabase/supabase-js in Docker)
    │  RLS enforced via caller's Bearer JWT
    ▼
 Supabase Postgres & Auth (4 tables: properties, shortlists, user_assumptions, property_overrides)
@@ -79,11 +79,10 @@ Supabase Postgres & Auth (4 tables: properties, shortlists, user_assumptions, pr
 - **Container Registry:** GitHub Container Registry `ghcr.io/hhuynh70-gatech/newwestern-api` ($0/mo)
 - **Database & Auth:** Supabase Free Tier ($0/mo)
 
-## Monorepo structure
+## Project structure
 
-- `shared/` — Underwriting engine, sanity-check engine, ranking/filtering, shared TypeScript types, and Vitest suite (`shared/tests/`).
-- `api/` — Express 5 TypeScript API + `Dockerfile` (no ORM; uses `@supabase/supabase-js`).
-- `web/` — Vite + React 19 + Tailwind CSS v4 frontend.
+- `frontend/` — Vite + React 19 + Tailwind CSS v4 UI, domain logic (`frontend/src/domain/`: underwriting, sanity checks, ranking/filtering), and Vitest suite (`frontend/tests/`).
+- `backend/` — Standalone Express 5 TypeScript API + lean `Dockerfile` + `.dockerignore` (no ORM; uses `@supabase/supabase-js`).
 - `supabase/` — `schema.sql` (4 tables + RLS policies) and `seed.mjs` (loads the 30 clean listings from `intern-build-challenge-main/data/properties.json`).
 - `.github/workflows/build-api-image.yml` — Manual `workflow_dispatch` multi-arch (`linux/amd64,linux/arm64`) build & push to GHCR.
 - `netlify.toml` — Netlify build config, `/api/*` reverse proxy to `129.80.205.81:8080`, SPA fallback, security headers.
@@ -93,7 +92,7 @@ Supabase Postgres & Auth (4 tables: properties, shortlists, user_assumptions, pr
 
 ### 1. Database & seed (Supabase)
 1. Open your Supabase project's **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql).
-2. Create `api/.env` from `api/.env.example` (never commit real secrets). Required env var names:
+2. Create `backend/.env` from `backend/.env.example` (never commit real secrets). Required env var names:
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY` _(used only for the one-time seed script)_
@@ -101,18 +100,18 @@ Supabase Postgres & Auth (4 tables: properties, shortlists, user_assumptions, pr
    - `CORS_ORIGINS` (comma-separated allowed origins)
 3. Install dependencies and seed the 30 properties:
    ```bash
-   npm install
+   npm --prefix backend install
+   npm --prefix frontend install
    npm run seed
    ```
 
-### 2. Start API + Web locally
+### 2. Start backend + frontend locally
 ```bash
-# Terminal 1 — API on http://localhost:8080
-npm run build:shared
-npm run dev:api
+# Terminal 1 — Backend API on http://localhost:8080
+npm run dev:backend
 
-# Terminal 2 — Web on http://localhost:5173 (Vite proxies /api -> localhost:8080)
-npm run dev:web
+# Terminal 2 — Frontend on http://localhost:5173 (Vite proxies /api -> localhost:8080)
+npm run dev:frontend
 ```
 
 ## Deploying Backend to Oracle Cloud (`129.80.205.81:8080`)
@@ -131,7 +130,7 @@ npm run dev:web
      ghcr.io/hhuynh70-gatech/newwestern-api:latest
    ```
    Verify with: `curl http://129.80.205.81:8080/api/health`
-4. Push to GitHub and connect the repo in **Netlify** — `netlify.toml` handles build (`npm run build:web`), publish (`web/dist`), and `/api/*` proxying automatically.
+4. Push to GitHub and connect the repo in **Netlify** — `netlify.toml` handles build (`npm --prefix frontend install && npm --prefix frontend run build`), publish (`frontend/dist`), and `/api/*` proxying automatically.
 
 ## Tests
 

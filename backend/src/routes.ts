@@ -5,7 +5,7 @@ import {
   type PropertyOverride,
   type PropertyRecord,
   type UnderwritingAssumptions,
-} from '@deallens/shared';
+} from './types.js';
 import { requireAuth, type AuthedRequest } from './auth.js';
 import { createAnonClient, createUserClient } from './supabase.js';
 

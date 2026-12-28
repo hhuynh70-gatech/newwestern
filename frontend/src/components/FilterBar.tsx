@@ -1,4 +1,4 @@
-import type { FilterCriteria } from '@deallens/shared';
+import type { FilterCriteria } from '../domain';
 import { RotateCcw, Search } from 'lucide-react';
 
 interface FilterBarProps {

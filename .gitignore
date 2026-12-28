@@ -4,8 +4,8 @@ build/
 .env
 .env.*
 !.env.example
-!api/.env.example
-!web/.env.example
+!backend/.env.example
+!frontend/.env.example
 .DS_Store
 coverage/
 *.log

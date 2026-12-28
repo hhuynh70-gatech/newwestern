@@ -10,7 +10,7 @@ import {
   filterDeals,
   sortDeals,
   type PropertyRecord,
-} from '../src/index.js';
+} from '../src/domain/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

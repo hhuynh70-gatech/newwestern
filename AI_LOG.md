@@ -2,7 +2,7 @@
 
 ## Tools I used
 
-- **Antigravity CLI (Gemini Helium High):** Structured `/grill-me` design interview, domain math sanity checks against `data/properties.json`, monorepo scaffolding (`shared/`, `api/`, `web/`, `supabase/`), Dockerfile & GitHub Actions workflow, Vitest test suite, and documentation logs.
+- **Antigravity CLI (Gemini Helium High):** Structured `/grill-me` design interview, domain math sanity checks against `data/properties.json`, scaffolding (`frontend/`, `backend/`, `supabase/`), Dockerfile & GitHub Actions workflow, Vitest test suite, and documentation logs.
 
 ## Three prompts that mattered
 
@@ -21,8 +21,8 @@
 ## How I verified the work
 
 - Audited all 30 rows of `intern-build-challenge-main/data/properties.json` using Python to check ZIP prefixes, null counts, negative gross spreads (`P010`, `P014`), and physical/financial outliers (`P029` `$3.52/sqft` rent, `P019` `$324/sqft` list, `5bd/1ba`).
-- Wrote Vitest unit tests (`shared/tests/`) verifying hand-calculated `P001` All-Cash Flip & Rent numbers (Base and `+20%` stressed), fixed-rate mortgage annual debt service, financed Cash-on-Cash math, `P023`-style `> 5 yr` break-even, dual badge thresholds, missing-value `null` handling, all 4 sanity-check rule categories (`D001`–`D003` + outliers + override clearing), and ranking/filtering on the real 30-row dataset.
-- Verified TypeScript builds for `shared/`, `api/`, and `web/` (0 errors; Vite production bundle built in 649ms), all **18/18 Vitest unit tests** passed in 8ms, and smoke-tested `api/dist/server.js` live (`GET /api/health` → `200`, unauthenticated `GET /api/workspace` → `401`).
+- Wrote Vitest unit tests (`frontend/tests/`) verifying hand-calculated `P001` All-Cash Flip & Rent numbers (Base and `+20%` stressed), fixed-rate mortgage annual debt service, financed Cash-on-Cash math, `P023`-style `> 5 yr` break-even, dual badge thresholds, missing-value `null` handling, all 4 sanity-check rule categories (`D001`–`D003` + outliers + override clearing), and ranking/filtering on the real 30-row dataset.
+- Verified TypeScript builds for `backend/` and `frontend/` (0 errors; Vite production bundle built in 664ms), all **18/18 Vitest unit tests** passed in 8ms, and previously smoke-tested the Express API live (`GET /api/health` → `200`, unauthenticated `GET /api/workspace` → `401`).
 
 ## What I did without AI
 

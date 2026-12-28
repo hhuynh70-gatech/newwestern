@@ -3,7 +3,7 @@ import type {
   PropertyOverride,
   PropertyRecord,
   UnderwritingAssumptions,
-} from '@deallens/shared';
+} from '../domain';
 
 const BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 const STORAGE_KEY = 'deallens_session_v1';

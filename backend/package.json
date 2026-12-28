@@ -1,5 +1,5 @@
 {
-  "name": "@deallens/api",
+  "name": "deallens-backend",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,6 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
-    "@deallens/shared": "*",
     "@supabase/supabase-js": "^2.49.8",
     "cors": "^2.8.5",
     "express": "^5.1.0"

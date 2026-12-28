@@ -6,8 +6,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 
-// Load .env from repo root or api/.env if present (without extra dependencies)
-for (const envPath of [path.join(repoRoot, '.env'), path.join(repoRoot, 'api', '.env')]) {
+// Load .env from repo root or backend/.env if present (without extra dependencies)
+for (const envPath of [path.join(repoRoot, '.env'), path.join(repoRoot, 'backend', '.env')]) {
   if (fs.existsSync(envPath)) {
     const content = fs.readFileSync(envPath, 'utf8');
     for (const rawLine of content.split('\n')) {
@@ -29,7 +29,7 @@ const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 if (!supabaseUrl || !serviceRoleKey) {
   console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY.');
-  console.error('Copy .env.example to api/.env (or export env vars) and re-run: npm run seed');
+  console.error('Copy .env.example to backend/.env (or export env vars) and re-run: npm run seed');
   process.exit(1);
 }
 

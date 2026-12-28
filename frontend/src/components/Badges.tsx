@@ -1,4 +1,4 @@
-import type { BadgeTone, SanityReport, StrategyBadge } from '@deallens/shared';
+import type { BadgeTone, SanityReport, StrategyBadge } from '../domain';
 import { AlertTriangle, CheckCircle2, ShieldAlert, TrendingDown } from 'lucide-react';
 
 const TONE_CLASSES: Record<BadgeTone, string> = {

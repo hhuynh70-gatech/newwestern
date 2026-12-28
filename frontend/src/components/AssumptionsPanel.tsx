@@ -1,4 +1,4 @@
-import type { UnderwritingAssumptions } from '@deallens/shared';
+import type { UnderwritingAssumptions } from '../domain';
 import { RotateCcw, Save, SlidersHorizontal, X } from 'lucide-react';
 
 interface AssumptionsPanelProps {

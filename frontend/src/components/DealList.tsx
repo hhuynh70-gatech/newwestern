@@ -1,4 +1,4 @@
-import type { DealEvaluation, StrategyMode } from '@deallens/shared';
+import type { DealEvaluation, StrategyMode } from '../domain';
 import { Bookmark, ChevronRight } from 'lucide-react';
 import { formatBreakEven, formatCompactCurrency, formatCurrency } from '../lib/format';
 import { MetricBadge, NegativeSpreadBadge, SanityChip } from './Badges';

@@ -3,7 +3,7 @@ import type {
   DealEvaluation,
   PropertyOverride,
   UnderwritingAssumptions,
-} from '@deallens/shared';
+} from '../domain';
 import {
   AlertTriangle,
   Bookmark,

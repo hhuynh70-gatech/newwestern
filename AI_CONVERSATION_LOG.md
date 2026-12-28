@@ -250,6 +250,33 @@ Verified:
 - `npm test` passed (**3 test files, 18/18 tests passed**).
 - Smoke-tested `api/dist/server.js`: `GET /api/health` → `200`, unauthenticated `GET /api/workspace` → `401`.
 
+---
+
+## Turn 13 — User
+
+> `what's the deal with having api folder, shared and web? why not just have front end and back end?`
+
+## Turn 13 — Assistant
+
+Explained transparently that `web/` *is* the frontend and `api/` *is* the backend, while `shared/` was added as a single source of truth so TypeScript types and underwriting/sanity rules never drift out of sync. Noted honestly after checking imports that `api/` currently only pulls `DEFAULT_ASSUMPTIONS` + types from `@deallens/shared` while `web/` runs all live slider/filter math — so collapsing to just `frontend/` + `backend/` is totally viable (simpler `Dockerfile`, no npm workspaces stub) if preferred.
+
+---
+
+## Turn 14 — User
+
+> `collapse it`
+
+## Turn 14 — Assistant
+
+Collapsed `web/`, `api/`, and `shared/` into standalone **`frontend/`** + **`backend/`**:
+- Moved `shared/src/` → `frontend/src/domain/` and `shared/tests/` → `frontend/tests/`.
+- Inlined `DEFAULT_ASSUMPTIONS` + minimal types into `backend/src/types.ts` and simplified `backend/Dockerfile` (`context: ./backend`, zero workspace stubs) + `backend/.dockerignore`.
+- Preserved user's existing `backend/.env` untouched.
+- Updated `netlify.toml`, `.github/workflows/build-api-image.yml`, `package.json`, `supabase/seed.mjs`, `README.md`, `DECISION_LOG.md` (Decision #29), and `AI_LOG.md`.
+- Verified `npm run build` (0 errors) and `npm test` (**3/3 files, 18/18 tests passed**).
+
+
+
 
 
 
